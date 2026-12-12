@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+:root {
+  --bg-stage: #110f14;
+  --bg-card: #1a161f;
+  --bg-card-hover: #241e2a;
+  --bg-card-played: #141118;
+  --amber: #f5a623;
+  --amber-bright: #ffbe4d;
+  --amber-dim: rgba(245, 166, 35, 0.14);
+  --cream: #f7f3eb;
+  --parchment: #b8aea2;
+  --muted: #7a7069;
+  --ruby: #e05a74;
+  --sage: #4eba87;
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background-color: var(--bg-stage);
+  color: var(--cream);
+  font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--bg-stage);
+  background-image:
+    radial-gradient(ellipse 72% 48% at 50% -10%, rgba(245, 166, 35, 0.11), transparent 68%),
+    radial-gradient(ellipse 52% 45% at 10% 100%, rgba(136, 38, 66, 0.17), transparent 66%),
+    radial-gradient(ellipse 46% 38% at 92% 94%, rgba(245, 166, 35, 0.06), transparent 65%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: 'Unbounded', 'Golos Text', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle static vinyl studio grain (no rotation, zero GPU churn) */
+.studio-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Blur-to-Sharp cascade reveal */
+@keyframes blurToSharp {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.reveal-cascade {
+  opacity: 0;
+  animation: blurToSharp 560ms var(--ease-studio) forwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes answerReveal {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-answer-reveal {
+  animation: answerReveal 480ms var(--ease-studio) forwards;
+}
+
+/* Native <dialog> top-layer styling & scroll containment (Modern Web Guidance) */
+dialog.studio-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  max-width: min(920px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  width: 100%;
+  margin: auto;
+  overflow: visible;
+}
+
+dialog.studio-dialog-wide {
+  max-width: min(1060px, calc(100vw - 24px));
+}
+
+dialog.studio-dialog-sm {
+  max-width: min(460px, calc(100vw - 24px));
+}
+
+dialog.studio-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.studio-dialog::backdrop {
+  background: rgba(9, 7, 12, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@keyframes dialogEnter {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(16px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+dialog.studio-dialog[open] .dialog-panel {
+  animation: dialogEnter 340ms var(--ease-studio) forwards;
+}
+
+/* Board point tile transitions */
+.board-tile {
+  transition:
+    transform 260ms var(--ease-studio),
+    border-color 260ms var(--ease-studio),
+    background-color 260ms var(--ease-studio),
+    box-shadow 260ms var(--ease-studio),
+    opacity 260ms var(--ease-studio);
+}
+
+.board-tile:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 166, 35, 0.62);
+  background-color: var(--bg-card-hover);
+  box-shadow:
+    0 12px 28px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(245, 166, 35, 0.18),
+    inset 0 1px 0 rgba(255, 224, 168, 0.14);
+}
+
+.board-tile:not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+}
+
+.studio-btn {
+  transition:
+    transform 220ms var(--ease-studio),
+    background-color 220ms var(--ease-studio),
+    border-color 220ms var(--ease-studio),
+    box-shadow 220ms var(--ease-studio),
+    color 220ms var(--ease-studio);
+}
+
+.studio-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Custom sleek volume/progress range input */
+input[type='range'].studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(247, 243, 235, 0.14);
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type='range'].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--amber);
+  border: 2px solid #1a161f;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.55);
+}
+
+input[type='range'].studio-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--amber);
+  border: 2px solid #1a161f;
+  cursor: pointer;
+}
+
+/* Accessible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-cascade,
+  .animate-answer-reveal,
+  dialog.studio-dialog[open] .dialog-panel {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .board-tile,
+  .studio-btn {
+    transition: none !important;
+  }
+}
